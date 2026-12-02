@@ -23,3 +23,24 @@ Each post in the series completes the sentence "Qdrant is a ___ engine." The las
 17. **Search Engine**: closing post, putting it all together.
 
 Order after post 3 is not fixed yet.
+
+## Deep dives
+
+Each engine post gets a follow-up deep dive that goes further into the same part.
+
+- **Storage Engine**: how segments, the write-ahead log, and the optimizer decide what your writes cost.
+- **Distribution Engine**: sharding, replication, and what happens to a point during a node failure.
+- **Semantic Engine**: how embedding models place words in space, and how to test whether a model fits your data.
+- **Compression Engine**: when each quantization setting is worth its recall cost, measured on your own data.
+- **Relevance Engine**: how fusion and reranking combine rankings, and how to tell when a change helped.
+- **Vector Engine**: dense, sparse, and multivector search side by side, with the cost of each.
+- **Faceting Engine**: counts and grouped results from payload fields, and how the indexes support them.
+- **Retrieval Engine**: feeding Qdrant results into a RAG pipeline, and what to measure in retrieval quality.
+- **Recommendation Engine**: the recommend and discover APIs, with examples of when each one fits.
+- **Hybrid Engine**: running dense and sparse search together, and how the results are merged.
+- **Filter Engine**: payload index choices, filter cost, and tuning the query planner.
+- **Ranking Engine**: fusion methods and reranking models, with latency trade-offs.
+- **Cloud Engine**: running a managed cluster day to day, from inference to scaling.
+- **Deployment Engine**: choosing between Managed, Hybrid, Private Cloud, and open source for a team.
+- **Operations Engine**: snapshots, monitoring, upgrades, and access control for a self-hosted cluster.
+- **Multitenant Engine**: separating tenants with shard keys versus payload filters, with the trade-offs.

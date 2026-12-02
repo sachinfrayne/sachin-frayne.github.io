@@ -101,7 +101,7 @@
           </p>
 
           
-<h2>Set the schema up once, before the first load</h2>
+<h2>Start with the schema before the first load</h2>
           <p>
             Create the collection with the size, distance, and quantization covered below. The server fills in defaults for everything else. In the version I tested (1.20.0), those defaults were an <a href="https://qdrant.tech/documentation/manage-data/indexing/">HNSW graph</a> with <code>m</code> of 16 and <code>ef_construct</code> of 100, and payloads stored on disk. Those are sensible starting points. Change them only when a measurement tells you to.
           </p>
@@ -144,9 +144,9 @@ PUT /collections/recipes/index
           </p>
 
           
-<h2>Dimensions: fixed for the life of the collection</h2>
+<h2>Dimensions and distance: match them to your model</h2>
           <p>
-            Three settings are fixed when you create the collection: the vector size, the distance, and the compression. Each one is cheap to choose now and expensive to change later.
+            Three settings matter when you create a collection: the vector size, the distance, and the compression. The size and distance are set for that collection, so take them from your model. Compression can be changed later with a re-index, so start with the default and tune it once you have measurements.
           </p>
           <p>
             A vector has a fixed number of dimensions, and <a href="https://qdrant.tech/documentation/manage-data/collections/">a collection</a> has a fixed vector size. A 384-dimension embedding model needs a 384-dimension collection. Qdrant checks this on every write, so a mismatch fails immediately. When I sent a two-number vector to a four-number collection, the server answered with <code>expected dim: 4, got 2</code>.
@@ -237,7 +237,7 @@ PUT /collections/recipes/index
             Qdrant is easy to start because it is an open schema by design: it accepts almost anything you send. That openness is deliberate, and it is a power tool. A filter on an undeclared field still works, but slower. A number stored as a string is quietly skipped. A bad date is stored without a word. Qdrant will not warn you about any of it.
           </p>
           <p>
-            So set the schema first. Declare the fields you filter on, give each one the right type and index, turn on strict mode so mistakes fail loudly, and keep the size and distance matched to your model. The few minutes you spend here decide how fast your searches run and whether they return what you expect.
+            So start with the schema. Declare the fields you filter on, give each one the right type and index, turn on strict mode so mistakes fail loudly, and keep the size and distance matched to your model. The few minutes you spend here decide how fast your searches run and whether they return what you expect. Qdrant's defaults are a good place to begin. The fine-tuning comes later, once you know your data and your queries.
           </p>
           <h2>Further reading</h2>
           <p>
