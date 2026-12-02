@@ -16,6 +16,14 @@
     "imageAlt": "Diagram of the recipes collection: three segments of vectors, a write-ahead log, and a payload schema where indexed fields are green and undeclared fields are grey."
   },
   {
+    "title": "Rewriting jingra in Rust: What Real Testing Caught",
+    "date": "2026-12-02",
+    "url": "blogs/jingra-rust-rewrite.html",
+    "excerpt": "I rewrote my vector search benchmark harness in Rust. Real testing caught bugs the mocks missed, and a one-command HNSW sweep is ready for you to try.",
+    "image": "images/tiny/jingra-rust-rewrite.jpg",
+    "imageAlt": "Recall vs throughput chart for four HNSW builds of Qdrant on GloVe-100, with each build's best trade-offs drawn as a bold line."
+  },
+  {
     "title": "What Gets Installed, and Why",
     "date": "2026-11-16",
     "url": "blogs/mac-setup-tools.html",
