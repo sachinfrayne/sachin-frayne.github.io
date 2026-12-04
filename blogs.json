@@ -33,7 +33,7 @@
   },
   {
     "title": "Which Quantization Should You Use? Test It on Your Own Vectors",
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "url": "blogs/quantization-on-your-own-data.html",
     "excerpt": "Which Qdrant quantization method fits your embeddings? A walkthrough of the jingra quantization benchmark, which runs on your own vectors in a few minutes.",
     "image": "images/tiny/quantization-on-your-own-data.jpg",
