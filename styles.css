@@ -106,9 +106,9 @@ h4 {
 }
 
 .container {
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
 }
 
 /* =========================
@@ -148,7 +148,7 @@ h4 {
 ========================= */
 
 .hero {
-  padding: 80px 0 56px;
+  padding: 32px 0 56px;
 }
 
 .eyebrow {
@@ -171,12 +171,12 @@ h4 {
   font-size: 1.3rem;
   line-height: 1.5;
   color: var(--text);
-  max-width: 680px;
+  max-width: 860px;
   margin: 0 0 20px;
 }
 
 .about {
-  max-width: 680px;
+  max-width: 860px;
 }
 
 .about p {
@@ -240,8 +240,8 @@ h4 {
 
 .post-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 28px;
 }
 
 .post-card {
@@ -356,9 +356,9 @@ h4 {
 ========================= */
 
 .post {
-  max-width: 720px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 56px 24px 96px;
+  padding: 56px 32px 96px;
 }
 
 .post-header {
