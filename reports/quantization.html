@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Interactive report from the jingra quantization benchmark, run on a 5,000-vector example." />
+    <meta name="robots" content="noindex" />
+    <title>Quantization Benchmark Report | Sachin Frayne</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <style>
+      .report-page { max-width: 1200px; }
+      .report-page h1 { margin-top: 8px; }
+      .report-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 16px 0 24px; font-size: 0.95rem; }
+      .report-frame {
+        display: block;
+        width: 100%;
+        height: 920px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #fff;
+      }
+      @media (max-width: 800px) {
+        .report-frame { height: 1200px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container site-header-inner">
+        <a class="site-name" href="../index.html">Sachin Frayne</a>
+        <a href="../index.html#writing">All posts</a>
+      </div>
+    </header>
+
+    <main class="container report-page">
+      <p class="post-meta">Benchmark report</p>
+      <h1>Quantization Benchmark Report</h1>
+      <p>
+        This is the interactive report from the 5,000-vector example run described in
+        <a href="../blogs/quantization-on-your-own-data.html">Which Quantization Should You Use?</a>.
+        Tick variants or whole families on and off, switch between throughput and latency, and
+        hover a point to see its settings.
+      </p>
+      <p class="report-actions">
+        <a href="quantization-report.html" download="quantization-report.html">Download the report (HTML)</a>
+        <a href="quantization-report.html" target="_blank" rel="noopener">Open the report in a new tab</a>
+        <a href="../blogs/quantization-on-your-own-data.html">&larr; Back to the post</a>
+      </p>
+
+      <iframe class="report-frame" src="quantization-report.html" title="Interactive quantization benchmark report"></iframe>
+    </main>
+  </body>
+</html>

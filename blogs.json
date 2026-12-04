@@ -30,5 +30,13 @@
     "excerpt": "A tour of the roughly 57 tools in my mac-setup repo: what each group is for, and why each one earned a place on the list.",
     "image": "images/tiny/mac-setup-tools.jpg",
     "imageAlt": "Illustrated grid of the tools in the mac-setup repo, grouped into containers and Kubernetes, cloud, languages, shell, AI, and apps."
+  },
+  {
+    "title": "Which Quantization Should You Use? Test It on Your Own Vectors",
+    "date": "2026-12-03",
+    "url": "blogs/quantization-on-your-own-data.html",
+    "excerpt": "Which Qdrant quantization method fits your embeddings? A walkthrough of the jingra quantization benchmark, which runs on your own vectors in a few minutes.",
+    "image": "images/tiny/quantization-on-your-own-data.jpg",
+    "imageAlt": "Diagram of four steps for testing quantization on your own vectors, with bars comparing vector memory against float32."
   }
 ]

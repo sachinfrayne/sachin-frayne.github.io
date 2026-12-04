@@ -507,3 +507,11 @@ code {
     grid-template-columns: 1fr;
   }
 }
+
+/* Links to the interactive benchmark report. */
+.post-body .report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  font-size: 0.95rem;
+}

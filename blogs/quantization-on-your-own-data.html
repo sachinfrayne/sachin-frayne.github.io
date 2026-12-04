@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Which Qdrant quantization method fits your embeddings? A walkthrough of the jingra quantization benchmark, which runs on your own vectors in a few minutes." />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Sachin Frayne" />
+    <meta property="og:title" content="Which Quantization Should You Use? Test It on Your Own Vectors" />
+    <meta property="og:description" content="Which Qdrant quantization method fits your embeddings? A walkthrough of the jingra quantization benchmark, which runs on your own vectors in a few minutes." />
+    <meta property="og:url" content="https://sachinfrayne.com/blogs/quantization-on-your-own-data.html" />
+    <meta name="twitter:card" content="summary" />
+    <title>Which Quantization Should You Use? Test It on Your Own Vectors | Sachin Frayne</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container site-header-inner">
+        <a class="site-name" href="../index.html">Sachin Frayne</a>
+        <a href="../index.html#writing">All posts</a>
+      </div>
+    </header>
+
+    <main class="post">
+      <article>
+        <header class="post-header">
+          <p class="post-meta">
+            <time datetime="2026-12-03">3 December 2026</time>
+          </p>
+          <h1>Which Quantization Should You Use? Test It on Your Own Vectors</h1>
+          <p class="post-lede">Qdrant offers several quantization methods, and each one trades memory for recall in a different way. The right one depends on your embeddings, your queries, and how much accuracy you can give up. jingra 0.4.0 lets you measure that on your own data.</p>
+        </header>
+
+        <div class="post-body">
+          <img src="../images/quantization-on-your-own-data.jpg" alt="Diagram of four steps for testing quantization on your own vectors: your files, golden answers, a sweep over 16 variants, and reading the report. Below it, bars compare vector memory with float32: 1x for float32, 1/4 for scalar-int8, 1/16 for product-x16, and 1/32 for 1-bit TurboQuant and 1-bit binary." />
+          <p>
+            The question "which quantization should I use?" has no general answer. A method can be nearly lossless on one embedding model and unacceptable on another. Public benchmarks run on someone else's vectors cannot settle that for yours.
+          </p>
+          <p>
+            jingra 0.4.0 ships a quantization benchmark that you run on your own vectors. It needs no code, takes a few minutes, and runs entirely on your machine, so your data never leaves it. If you have not seen jingra before, <a href="https://sachinfrayne.com/blogs/jingra-rust-rewrite.html">the earlier post introduces the tool and its HNSW benchmark</a>. This one is about the quantization benchmark.
+          </p>
+
+          <h2>Prepare Your Files</h2>
+          <p>
+            You need two sets of vectors. Put the vectors you search over in <code>data/</code>, and the query vectors in <code>queries/</code>. Parquet, JSON Lines, and NumPy <code>.npy</code> files all work, and ids can be numbers, text, or UUIDs.
+          </p>
+          <p>
+            Then open <code>experiment.yaml</code>. Set <code>distance</code> to cosine, dot, or euclid, and point the field names at your data. Everything else has a default, and the file explains each setting in comments.
+          </p>
+
+          <h2>Golden Answers</h2>
+          <p>
+            You do not need correct answers to start. The run computes the exact top results for every query by brute force and saves them in <code>golden/</code>. If you have your own relevance labels, such as human judgments, put them in <code>golden/</code> instead.
+          </p>
+          <p>
+            The run includes a built-in check. Before anything else is measured, an exact search on full-precision vectors must reproduce the golden answers, with recall 1.0, or the run stops. With your own labels, exact search cannot be expected to match them. In that case the run does not stop. It reports the best recall any variant can reach as a ceiling, so you know how far each method is from the labels you gave it.
+          </p>
+
+          <h2>Run It</h2>
+          <p>
+            Start with the quick run. It covers five variants, so you can check the setup in a few minutes. Then run the full sweep, which covers all 16 variants.
+          </p>
+          <pre><code>git clone https://github.com/sachinfrayne/jingra && cd jingra
+benchmarks/quantization/run.sh quick    # 5 variants, a few minutes
+benchmarks/quantization/run.sh          # all 16 variants and the full sweep
+open benchmarks/quantization/work/report/report.html</code></pre>
+          <p>
+            Only Docker is required. Python, Rust, and Qdrant all run in containers.
+          </p>
+
+          <h2>What Gets Compared</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Family</th>
+                <th>Variants</th>
+                <th>Vector memory vs float32</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Baseline</td><td><code>float32</code></td><td>1x</td></tr>
+              <tr><td>Scalar quantization</td><td><code>scalar-int8</code></td><td>1/4</td></tr>
+              <tr><td>TurboQuant</td><td>8, 4, 2, 1.5, and 1 bits</td><td>1/4 to 1/32</td></tr>
+              <tr><td>Binary quantization</td><td>1, 1.5, and 2 bits, plus 1-bit with 8-bit queries (asymmetric)</td><td>1/32 to 1/16</td></tr>
+              <tr><td>Product quantization</td><td><code>product-x16</code></td><td>1/16</td></tr>
+              <tr><td>Storage types</td><td><code>float16</code>, <code>turbo16</code>, <code>turbo8</code>, <code>turbo4</code></td><td>1/2 to 1/8</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Each variant is swept over <code>hnsw_ef</code>. Quantized variants are also swept over <code>oversampling</code> and <code>rescore</code>. A full run measures 245 settings. The quantization and datatype settings in <code>experiment.yaml</code> are passed to Qdrant unchanged, so any option in the Qdrant quantization documentation works without code changes.
+          </p>
+          <p>
+            With quantization, Qdrant keeps the original vectors and only the quantized copy has to stay in RAM. Storage types replace the original vectors instead. TurboQuant 8-bit and the <code>turbo8</code> and <code>turbo16</code> storage types need Qdrant 1.20 or newer, and this release runs Qdrant 1.20.3.
+          </p>
+
+          <h2>Reading the Results</h2>
+          <p>
+            The main output is <code>report.html</code>. It is one self-contained page that works offline, so you can email it. You can tick variants or whole families on and off. The "only" option shows one family against the float32 baseline. You can switch between throughput, p99 latency, and median latency, zoom into the high-recall end, and hover any point to see its exact settings, recall, speed, and latency.
+          </p>
+
+                    <p>
+            The full interactive report from the example run opens on its own page, in the same site layout. You can tick families on and off, switch between throughput and latency, and hover any point to see its settings.
+          </p>
+          <p class="report-actions">
+            <a href="../reports/quantization.html" target="_blank" rel="noopener">Open the interactive report</a>
+            <a href="../reports/quantization-report.html" download="quantization-report.html">Download the report (HTML)</a>
+          </p>
+
+          <p>
+            Each line in the charts is one variant, and each dot is one combination of query settings. Across is recall@10. Up is throughput on a log axis, or latency, where lower is better. The bold line marks a variant's best trade-offs. Faint dots are settings that another setting of the same variant beats on both recall and speed.
+          </p>
+          <img src="../images/quantization-pareto.jpg" alt="Recall against throughput chart for the 16 quantization variants on the 5,000-vector example. Each variant is a colored line through its best trade-offs, with the other query settings shown as faint dots. Product quantization sits lowest at high recall." />
+          <p>
+            <code>summary.md</code> is the faster way to shortlist. For each variant it lists the estimated memory, the best recall it reached, and the fastest setting that reaches a target recall. The target is 0.95 by default.
+          </p>
+
+          <h2>What the Example Shows, and What It Does Not</h2>
+          <p>
+            The shipped example uses 5,000 DBpedia entities and 200 held-out queries. The vectors come from OpenAI <code>text-embedding-3-large</code> at 1536 dimensions, from the MIT-licensed Hugging Face dataset <code>Qdrant/dbpedia-entities-openai3-text-embedding-3-large-1536-1M</code>, which contains only vectors and ids. One full run took about 3.5 minutes once the Docker images were built. These are results from this example:
+          </p>
+          <ul>
+            <li>At 1 bit per dimension, TurboQuant reached a best recall of 0.997, against 0.964 for binary quantization. Binary with 8-bit queries (asymmetric) reached 0.995.</li>
+            <li>At 2 bits per dimension, TurboQuant reached 0.9995, and binary reached 0.984.</li>
+            <li><code>turbo16</code> matched float32 at 1.000 with half the memory. <code>float16</code> reached 0.9985, <code>turbo8</code> reached 0.998, and <code>turbo4</code> reached 0.963.</li>
+            <li>Product quantization reached full recall but was the slowest. It ran 5,556 queries per second at recall 0.95, against 8,219 for float32 and 11,100 to 15,000 for the scalar, TurboQuant, and binary variants that reached 0.95.</li>
+          </ul>
+          <p>
+            The example does not show what you should choose. At 5,000 vectors, search is nearly exact and fast for every method, so it demonstrates the workflow, not the answer. Your data decides.
+          </p>
+          <p>
+            Keep these limits in mind as well. Speeds moved about 10 to 15% between two identical runs. In one pair, 4-bit TurboQuant measured 16,216 and then 14,286 queries per second, while recall stayed nearly the same, so treat close speeds as equal. The runs were on a laptop, with Qdrant and the client sharing Docker's CPUs, so they are not production speeds. The memory figures are estimates from bits per dimension, not measurements. And recall here means closeness to exact search, or to your own labels, and nothing more.
+          </p>
+
+          <h2>Next Steps</h2>
+          <ol>
+            <li><strong>Shortlist from <code>summary.md</code>.</strong> Pick the cheapest variant that reaches your target recall, then check its chart for the query setting you would deploy.</li>
+            <li><strong>Test at a realistic scale.</strong> Five thousand vectors is too small to choose from. Run the benchmark on a set closer to your production size, and treat speed numbers from a laptop as a sign of the shape, not the final figure.</li>
+          </ol>
+          <p>
+            <a href="https://github.com/sachinfrayne/jingra">Run it on your own vectors.</a>
+          </p>
+        </div>
+      </article>
+
+      <p class="post-footer-link"><a href="../index.html#writing">&larr; Back to all posts</a></p>
+    </main>
+  </body>
+</html>
